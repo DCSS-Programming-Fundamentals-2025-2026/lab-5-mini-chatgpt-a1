@@ -71,4 +71,42 @@ public class CorpusLoaderTests
         Assert.That(result.TrainText, Is.EqualTo(string.Empty));
         Assert.That(result.ValText, Is.EqualTo(string.Empty));
     }
+
+    [Test]
+    public void SplitNegativeValidationFraction()
+    {
+        var options = new CorpusLoadOptions(ValidationFraction: -0.1);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => _loader.LoadFromText("1234567890", options));
+    }
+
+    [Test]
+    public void SplitValidationFractionGreaterThanOne()
+    {
+        var options = new CorpusLoadOptions(ValidationFraction: 1.1);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => _loader.LoadFromText("1234567890", options));
+    }
+
+    [Test]
+    public void LoadFromTextNonZeroFraction()
+    {
+        var options = new CorpusLoadOptions(ValidationFraction: 0.3);
+
+        var result = _loader.LoadFromText("1234567890", options);
+
+        Assert.That(result.TrainText, Is.EqualTo("1234567"));
+        Assert.That(result.ValText, Is.EqualTo("890"));
+    }
+
+    [Test]
+    public void LoadFromTextShortTextRoundsToZero()
+    {
+        var options = new CorpusLoadOptions(ValidationFraction: 0.2);
+
+        var result = _loader.LoadFromText("abc", options);
+
+        Assert.That(result.TrainText, Is.EqualTo("abc"));
+        Assert.That(result.ValText, Is.EqualTo(string.Empty));
+    }
 }
